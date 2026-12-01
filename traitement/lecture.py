@@ -2,27 +2,34 @@ import pandas as pd
 COLONNES = ["reference", "client", "ville", "code_postal", "produit", "quantite",
 "prix_unitaire", "date"]
 COLONNES_NUMERIQUES = ["quantite", "prix_unitaire"]
+
+
 def charger_csv(chemin):
- df = pd.read_csv(chemin, dtype={"code_postal": str}, encoding="utf-8")
- return df
+    df = pd.read_csv(chemin, dtype={"code_postal": str}, encoding="utf-8")
+    return df
+
+
 def explorer_donnees(chemin):
- df = charger_csv(chemin)
- types = {}
- for colonne in df.columns:
- types[colonne] = str(df[colonne].dtype)
- manquantes = {}
- valeurs_na = df.isna().sum()
- for colonne in df.columns:
- manquantes[colonne] = int(valeurs_na[colonne])
- non_numeriques = []
- for colonne in COLONNES_NUMERIQUES:
- if not pd.api.types.is_numeric_dtype(df[colonne]):
- non_numeriques.append(colonne)
- exploration = {
- "forme": df.shape,
- "colonnes": list(df.columns),
- "types": types,
- "manquantes": manquantes,
- "non_numeriques": non_numeriques,
- }
- return exploration
+    df = charger_csv(chemin)
+    types = {}
+    for colonne in df.columns:
+        types[colonne] = str(df[colonne].dtype)
+
+    manquantes = {}
+    valeurs_na = df.isna().sum()
+    for colonne in df.columns:
+        manquantes[colonne] = int(valeurs_na[colonne])
+
+    non_numeriques = []
+    for colonne in COLONNES_NUMERIQUES:
+        if not pd.api.types.is_numeric_dtype(df[colonne]):
+            non_numeriques.append(colonne)
+
+    exploration = {
+        "forme": df.shape,
+        "colonnes": list(df.columns),
+        "types": types,
+        "manquantes": manquantes,
+        "non_numeriques": non_numeriques,
+    }
+    return exploration
