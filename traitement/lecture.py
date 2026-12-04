@@ -33,3 +33,11 @@ def explorer_donnees(chemin):
         "non_numeriques": non_numeriques,
     }
     return exploration
+def supprimer_champs_vides(df):
+ avant = len(df)
+ masque_vide = df["reference"].isna()
+ for colonne in COLONNES:
+ vide = df[colonne].isna() | (df[colonne].str.strip() == "")
+ masque_vide = masque_vide | vide
+ df = df.loc[~masque_vide].copy()
+ return df, avant - len(df)
