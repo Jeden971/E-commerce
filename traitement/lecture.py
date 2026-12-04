@@ -43,3 +43,10 @@ def supprimer_champs_vides(df):
         masque_vide = masque_vide | vide
     df = df.loc[~masque_vide].copy()
     return df, avant - len(df)
+
+
+def supprimer_doublons(df):
+ avant = len(df)
+ df["reference"] = df["reference"].str.strip().str.upper()
+ df = df.drop_duplicates(subset="reference", keep="first").copy()
+ return df, avant - len(df)
