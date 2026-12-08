@@ -39,3 +39,9 @@ def enrichir_donnees(df):
     df["codeDepartement"] = df["code_postal"].map(departements)
     df["population"] = df["code_postal"].map(populations).astype(int)
     return df, len(cache)
+
+
+if __name__ == "__main__":
+    print(chercher_commune("06000"))
+    print(chercher_commune("35000"))
+    print(chercher_commune("00000"))
