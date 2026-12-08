@@ -19,3 +19,23 @@ def chercher_commune(code_postal):
                 meilleure = commune
         return {"codeDepartement": meilleure.get("codeDepartement"), "population": meilleure.get("population", 0)}
     return None
+
+
+def enrichir_donnees(df):
+    df = df.copy()
+    codes_postaux = set(df["code_postal"])
+    cache = {}
+    for code_postal in codes_postaux:
+        cache[code_postal] = chercher_commune(code_postal)
+    departements = {}
+    populations = {}
+    for code_postal, resultat in cache.items():
+        if resultat is None:
+            departements[code_postal] = "inconnu"
+            populations[code_postal] = 0
+        else:
+            departements[code_postal] = resultat["codeDepartement"]
+            populations[code_postal] = resultat["population"]
+    df["codeDepartement"] = df["code_postal"].map(departements)
+    df["population"] = df["code_postal"].map(populations).astype(int)
+    return df, len(cache)
