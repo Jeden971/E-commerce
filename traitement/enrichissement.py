@@ -5,9 +5,14 @@ URL_API = "https://geo.api.gouv.fr/communes"
 
 def chercher_commune(code_postal):
     params = {"codePostal": code_postal, "fields": "nom,codeDepartement,population"}
-    try:
-        reponse = requests.get(URL_API, params=params, timeout=5)
-    except requests.exceptions.RequestException:
+    reponse = None
+    for essai in range(3):
+        try:
+            reponse = requests.get(URL_API, params=params, timeout=5)
+            break
+        except requests.exceptions.RequestException:
+            reponse = None
+    if reponse is None:
         return None
     if reponse.status_code == 200:
         donnees = reponse.json()
