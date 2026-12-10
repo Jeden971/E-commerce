@@ -1,4 +1,7 @@
 from traitement.lecture import explorer_donnees, nettoyer_donnees
+from traitement.enrichissement import enrichir_donnees
+from traitement.analyse import ca_par_departement, ca_par_produit, statistiques_numpy, top5_villes, correlation_ca_population
+from traitement.export import exporter_csv, exporter_json
 
 FICHIER = "1_commandes.csv"
 
@@ -35,6 +38,62 @@ def main():
 
     df, lignes_lues, lignes_retenues, rejets = nettoyer_donnees(FICHIER)
     afficher_bilan(lignes_lues, lignes_retenues, rejets)
+
+    df, appels_api = enrichir_donnees(df)
+    nb_inconnus = len(df.loc[df["codeDepartement"] == "inconnu"])
+    print("===== ENRICHISSEMENT API =====")
+    print(f"Appels API effectues : {appels_api} (un par code postal distinct)")
+    print(f"Commandes sans departement trouve : {nb_inconnus}")
+    print()
+
+    departements = ca_par_departement(df)
+    produits = ca_par_produit(df)
+    stats = statistiques_numpy(df)
+    top5 = top5_villes(df)
+    correlation = correlation_ca_population(df)
+
+    print("===== CA PAR DEPARTEMENT =====")
+    for ligne in departements.itertuples():
+        print(f"  {ligne.codeDepartement} : {ligne.chiffre_affaires:.2f} EUR ({ligne.nb_commandes} commandes)")
+    print()
+
+    print("===== CA PAR PRODUIT =====")
+    for ligne in produits.itertuples():
+        print(f"  {ligne.produit} : {ligne.chiffre_affaires:.2f} EUR ({ligne.quantite_vendue} unites)")
+    print()
+
+    print("===== STATISTIQUES NUMPY =====")
+    print(f"Panier moyen : {stats['panier_moyen']:.2f} EUR")
+    print(f"Ecart-type : {stats['ecart_type']:.2f} EUR")
+    print(f"Mediane : {stats['mediane']:.2f} EUR")
+    print(f"Commandes au-dessus de la moyenne : {stats['nb_commandes_au_dessus_moyenne']}")
+    print()
+
+    print("===== TOP 5 DES VILLES =====")
+    rang = 1
+    for ligne in top5.itertuples():
+        print(f"  {rang}. {ligne.ville} : {ligne.chiffre_affaires:.2f} EUR, population {ligne.population}")
+        rang = rang + 1
+    print(f"Correlation CA / population (toutes les villes) : {correlation}")
+    print()
+
+    exporter_csv(df, "rapport.csv")
+    synthese = {
+        "source": FICHIER,
+        "lignes_lues": lignes_lues,
+        "lignes_retenues": lignes_retenues,
+        "rejets": rejets,
+        "appels_api": appels_api,
+        "resultats": {
+            "statistiques": stats,
+            "ca_par_departement": departements.to_dict(orient="records"),
+            "ca_par_produit": produits.to_dict(orient="records"),
+            "top5_villes": top5.to_dict(orient="records"),
+            "correlation_ca_population": correlation,
+        },
+    }
+    exporter_json(synthese, "rapport.json")
+    print("Fichiers generes : rapport.csv et rapport.json")
 
 
 if __name__ == "__main__":
